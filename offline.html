@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="PostNL Size &amp; Postage Calculator (Netherlands) — check domestic letter (20g/50g/350g), Brievenbuspakje+ (38×26.5×3.2 cm), and Medium/Large parcel (0–10kg / 10–23kg) limits and rates offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PostNL Size &amp; Postage">
+  <meta property="og:description" content="Check PostNL NL domestic letter, Brievenbuspakje+ (38×26.5×3.2 cm), and 10kg/23kg parcel rates offline.">
+  <title>PostNL Size &amp; Postage</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="medium"] { background: var(--soft); color: var(--ink) }
+.status-pill[data-status="large"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="over"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+#priceValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-tier-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-tier-info strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sub-metric {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.notice-warn, .notice-tip {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.notice-warn { background: var(--danger-soft); color: var(--danger); font-weight: 600 }
+.notice-tip { background: var(--warn-soft); color: var(--warn); font-weight: 600 }
+[hidden] { display: none !important }
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.presets-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.presets-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dims-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dim-cell {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dim-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.weight-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.options-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.channel-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+}
+.swatch-slot { border: 1.5px dashed var(--muted); background: transparent }
+.swatch-item { background: var(--accent-soft); border: 1.5px solid var(--accent) }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#fitSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.9rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .dims-grid { grid-template-columns: 1fr }
+  .dim-cell { grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: 8px }
+  .mode-row { grid-template-columns: 1fr }
+  .channel-row { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 0.85rem;
+  margin-bottom: 0.75rem;
+  background: var(--soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">PostNL Size &amp; Postage</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Recommended domestic service</span>
+        <span id="statusPill" class="status-pill" data-status="mailbox">Mailbox Fit</span>
+      </div>
+      <div class="hero-metric">
+        <output id="priceValue" dir="ltr">€4.55</output>
+        <div class="hero-tier-info">
+          <strong id="tierTitle">Brievenbuspakje+</strong>
+          <span id="tierSub" class="sub-metric"></span>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span id="reasonLine" class="muted"></span>
+      </div>
+      <p id="minWarn" class="notice-warn" hidden></p>
+      <p id="tipBanner" class="notice-tip" hidden></p>
+      <div class="presets-bar">
+        <span class="presets-label" data-text="presetsLabel">Quick presets</span>
+        <div class="pill-row" role="group">
+          <button type="button" class="pill-sm" data-preset="c5" data-text="presetC5">C5 Letter</button>
+          <button type="button" class="pill-sm" data-preset="c4" data-text="presetC4">C4 Doc</button>
+          <button type="button" class="pill-sm" data-preset="mailbox" data-text="presetMailbox">Mailbox+</button>
+          <button type="button" class="pill-sm" data-preset="medium" data-text="presetMedium">Box ≤10kg</button>
+          <button type="button" class="pill-sm" data-preset="large" data-text="presetLarge">Large ≤23kg</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="dimsLabel">Package dimensions (cm) — auto-rotated</span>
+        <div class="dims-grid">
+          <div class="dim-cell">
+            <label for="lenInput" class="dim-label" data-text="lengthLabel">Length</label>
+            <div class="stepper">
+              <button id="lenDown" type="button" aria-label="-1 cm">−</button>
+              <input id="lenInput" type="number" inputmode="decimal" min="1" max="250" step="0.5" value="35">
+              <button id="lenUp" type="button" aria-label="+1 cm">+</button>
+            </div>
+          </div>
+          <div class="dim-cell">
+            <label for="widInput" class="dim-label" data-text="widthLabel">Width</label>
+            <div class="stepper">
+              <button id="widDown" type="button" aria-label="-1 cm">−</button>
+              <input id="widInput" type="number" inputmode="decimal" min="1" max="150" step="0.5" value="25">
+              <button id="widUp" type="button" aria-label="+1 cm">+</button>
+            </div>
+          </div>
+          <div class="dim-cell">
+            <label for="heiInput" class="dim-label" data-text="heightLabel">Height</label>
+            <div class="stepper">
+              <button id="heiDown" type="button" aria-label="-0.2 cm">−</button>
+              <input id="heiInput" type="number" inputmode="decimal" min="0.1" max="150" step="0.1" value="3">
+              <button id="heiUp" type="button" aria-label="+0.2 cm">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="weight-head">
+          <label for="wtInput" class="label" data-text="weightLabel">Weight (grams)</label>
+          <small id="wtEquiv" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="stepper">
+          <button id="wtDown" type="button" aria-label="-50 g">−50g</button>
+          <input id="wtInput" type="number" inputmode="numeric" min="1" max="30000" step="5" value="450">
+          <button id="wtUp" type="button" aria-label="+50 g">+50g</button>
+        </div>
+        <input id="wtRange" type="range" min="10" max="25000" step="10" value="450" aria-label="Weight slider">
+      </div>
+
+      <div class="options-grid">
+        <div class="field">
+          <span class="label" data-text="itemTypeLabel">Contents &amp; tracking</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-item-type="goods" data-text="itemTypeGoods">Goods / Track &amp; Trace</button>
+            <button type="button" class="mode-btn" data-item-type="documents" data-text="itemTypeDocs">Documents / Letter stamps</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="channelLabel">Franking &amp; delivery</span>
+          <div class="channel-row" role="group">
+            <button type="button" class="mode-btn" data-channel="online_home" data-text="channelOnlineHome">Online → Home</button>
+            <button type="button" class="mode-btn" data-channel="online_point" data-text="channelOnlinePoint">Online → PostNL Point</button>
+            <button type="button" class="mode-btn" data-channel="counter" data-text="channelCounter">At PostNL Point</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Mailbox Slot (26.5 × 3.2 cm) &amp; Weight Tiers</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-slot"></i><span data-text="legendSlot">Mailbox slot</span></span>
+          <span class="leg-item"><i class="swatch swatch-item"></i><span data-text="legendItem">Your item</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="fitSvg" viewBox="0 0 640 206" role="img" aria-label="PostNL slot and weight fit diagram"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdSorted">Sorted (L×W×H)</span>
+          <strong id="bdSorted" class="num" dir="ltr">35 × 25 × 3 cm</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdWeight">Weight</span>
+          <strong id="bdWeight" class="num" dir="ltr">450 g</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMailboxOption">Brievenbuspakje+</span>
+          <strong id="bdMailbox" class="num accent-text" dir="ltr">€4.55</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdNextParcel">Parcel (0–10 kg)</span>
+          <strong id="bdParcel" class="num" dir="ltr">€7.45</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Tariffs</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share this tool</button>
+
+    <section class="help-section">
+      <h3 data-text="tariffYearHeading">Tariff Schedule Year</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-year="2026" data-text="tariffYear2026">2026 Rates</button>
+        <button type="button" class="rule-btn" data-year="2025" data-text="tariffYear2025">2025 Rates</button>
+      </div>
+      <p data-text="tariffNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-postnl-size&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Netherlands-specific app: UI supports native Dutch (nl) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "PostNL Size & Postage",
+    "regionBadge": "NL Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Tariffs",
+    "close": "Close",
+    "share": "Share this tool",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Recommended domestic service",
+    "statusMailbox": "Mailbox Fit",
+    "statusMedium": "Medium Parcel",
+    "statusLarge": "Large Parcel",
+    "statusOver": "Over Limit",
+    "tierLetter20": "Letter (0–20 g)",
+    "tierLetter50": "Letter (20–50 g)",
+    "tierLetter350": "Letter (50–350 g)",
+    "tierLetter2000": "Letter (350 g–2 kg)",
+    "tierMailboxParcel": "Brievenbuspakje+ (Track & Trace)",
+    "tierMediumParcel": "Medium Parcel (0–10 kg)",
+    "tierLargeParcel": "Large Parcel (10–23 kg)",
+    "tierOver": "Exceeds 23 kg / 176×78×58 cm",
+    "subStamps": "{n}× stamp 1 · Mailbox slot",
+    "subLetter": "Standard domestic mail · Mailbox slot",
+    "subMailboxParcel": "Track & Trace · Max 38 × 26.5 × 3.2 cm · 2 kg",
+    "subMedium": "Max 100 × 50 × 50 cm · 10 kg",
+    "subLarge": "Max 176 × 78 × 58 cm · 23 kg",
+    "subOver": "Split into smaller boxes or use freight courier",
+    "reasonMailboxLetter": "Fits Dutch mailbox slot (38 × 26.5 × 3.2 cm, ≤ 2 kg).",
+    "reasonMailboxParcel": "Fits mailbox slot with Track & Trace (required for goods).",
+    "reasonMediumDims": "Exceeds 3.2 cm mailbox height or 38 × 26.5 cm footprint → Parcel.",
+    "reasonMediumWeight": "Over 2 kg mailbox limit → Medium Parcel (up to 10 kg).",
+    "reasonLargeDims": "Exceeds 100 × 50 × 50 cm medium box → Large Parcel rate.",
+    "reasonLargeWeight": "Over 10 kg → Large Parcel (10–23 kg).",
+    "reasonOverDims": "Dimensions exceed 176 × 78 × 58 cm PostNL consumer limit.",
+    "reasonOverWeight": "Weight exceeds 23 kg PostNL consumer limit.",
+    "reasonOverBoth": "Both size (> 176×78×58 cm) and weight (> 23 kg) exceed limits.",
+    "minSizeWarn": "Smaller than PostNL 14 × 9 cm minimum envelope size.",
+    "tipWeight": "Trim {excess} {unit} to drop a tier and save €{savings}.",
+    "tipHeight": "Flatten height by {excess} {unit} (≤ 3.2 cm) to fit mailbox and save €{savings}.",
+    "tipDim": "Reduce largest edge by {excess} {unit} (≤ 100×50×50 cm) to save €{savings}.",
+    "presetsLabel": "Quick presets",
+    "presetC5": "C5 Letter",
+    "presetC4": "C4 Doc",
+    "presetMailbox": "Mailbox+",
+    "presetMedium": "Box ≤10kg",
+    "presetLarge": "Large ≤23kg",
+    "dimsLabel": "Package dimensions (cm) — auto-rotated",
+    "lengthLabel": "Length",
+    "widthLabel": "Width",
+    "heightLabel": "Height",
+    "weightLabel": "Weight (grams)",
+    "weightEquiv": "= {kg} kg",
+    "itemTypeLabel": "Contents & tracking",
+    "itemTypeGoods": "Goods / Track & Trace",
+    "itemTypeDocs": "Documents / Letter stamps",
+    "channelLabel": "Franking & delivery",
+    "channelOnlineHome": "Online → Home",
+    "channelOnlinePoint": "Online → PostNL Point",
+    "channelCounter": "At PostNL Point",
+    "chartTitle": "Mailbox Slot (26.5 × 3.2 cm) & Weight Tiers",
+    "legendSlot": "Mailbox slot",
+    "legendItem": "Your item",
+    "legendLimit": "Selected tier",
+    "bdSorted": "Sorted (L×W×H)",
+    "bdWeight": "Weight",
+    "bdMailboxOption": "Brievenbuspakje+",
+    "bdNextParcel": "Parcel (0–10 kg)",
+    "notEligible": "Too big/heavy",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Postage summary copied.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (PostNL NL 2025–2026 domestic consumer tariffs). Verify final label price on PostNL.nl before shipping.",
+    "tariffYearHeading": "Tariff Schedule Year",
+    "tariffYear2026": "2026 Rates (Default · €1.40 stamp / €4.55 / €7.45)",
+    "tariffYear2025": "2025 Rates (€1.21 stamp / €4.25 / €6.95)",
+    "tariffNote": "Letters up to 20g/50g/350g/2kg apply to documents within 38×26.5×3.2 cm (Postzegelcode online up to 50g can also cost €1.40). Physical goods generally require a tracked Brievenbuspakje+ or Parcel.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for PostNL domestic shipments within the Netherlands (NL). Dimensions and prices reflect standard consumer domestic tiers (Letters 20g/50g/350g/2kg, Brievenbuspakje+ max 38×26.5×3.2 cm, Medium 0–10 kg max 100×50×50 cm, Large 10–23 kg max 176×78×58 cm). Local estimation reference only — not official postal, legal, or tax advice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "PostNL Size & Postage (NL · {year})\nDimensions: {dims} cm · Weight: {weight} g\nRecommended: {tier} — {price}\nChannel: {channel}"
+  },
+  "nl": {
+    "name": "Nederlands",
+    "appTitle": "PostNL Formaat & Tarief",
+    "regionBadge": "Alleen NL",
+    "language": "Taal",
+    "auto": "Automatisch",
+    "help": "Uitleg & Tarieven",
+    "close": "Sluiten",
+    "share": "Deel deze tool",
+    "shareCopied": "Link gekopieerd.",
+    "shareFailed": "Delen of kopiëren is niet gelukt.",
+    "heroLabel": "Aanbevolen binnenlandse verzendoptie",
+    "statusMailbox": "Past door brievenbus",
+    "statusMedium": "Pakket (0–10 kg)",
+    "statusLarge": "Groot pakket (10–23 kg)",
+    "statusOver": "Buiten limiet",
+    "tierLetter20": "Brief (t/m 20 g)",
+    "tierLetter50": "Brief (20–50 g)",
+    "tierLetter350": "Brief (50–350 g)",
+    "tierLetter2000": "Brief (350 g–2 kg)",
+    "tierMailboxParcel": "Brievenbuspakje+ (Track & Trace)",
+    "tierMediumParcel": "Standaard pakket (0–10 kg)",
+    "tierLargeParcel": "Groot pakket (10–23 kg)",
+    "tierOver": "Groter dan 23 kg / 176×78×58 cm",
+    "subStamps": "{n}× postzegel 1 · Brievenbusformaat",
+    "subLetter": "Binnenlandse briefpost · Brievenbusformaat",
+    "subMailboxParcel": "Met Track & Trace · Max. 38 × 26,5 × 3,2 cm · 2 kg",
+    "subMedium": "Max. 100 × 50 × 50 cm · 10 kg",
+    "subLarge": "Max. 176 × 78 × 58 cm · 23 kg",
+    "subOver": "Verdeel over meerdere pakketten of kies vrachtvervoer",
+    "reasonMailboxLetter": "Past door de Nederlandse brievenbus (38 × 26,5 × 3,2 cm, ≤ 2 kg).",
+    "reasonMailboxParcel": "Past door de brievenbus met Track & Trace (verplicht bij goederen).",
+    "reasonMediumDims": "Dikker dan 3,2 cm of groter dan 38 × 26,5 cm → Pakketpost.",
+    "reasonMediumWeight": "Zwaarder dan 2 kg → Standaard pakket (t/m 10 kg).",
+    "reasonLargeDims": "Groter dan 100 × 50 × 50 cm → Tarief Groot pakket.",
+    "reasonLargeWeight": "Zwaarder dan 10 kg → Groot pakket (10–23 kg).",
+    "reasonOverDims": "Afmetingen overschrijden het PostNL-maximum van 176 × 78 × 58 cm.",
+    "reasonOverWeight": "Gewicht overschrijdt het PostNL-maximum van 23 kg.",
+    "reasonOverBoth": "Zowel formaat (> 176×78×58 cm) als gewicht (> 23 kg) buiten limiet.",
+    "minSizeWarn": "Kleiner dan het PostNL-minimumformaat voor brieven (14 × 9 cm).",
+    "tipWeight": "Bespaar {excess} {unit} gewicht om naar een lager tarief te zakken (−€{savings}).",
+    "tipHeight": "Maak {excess} {unit} platter (≤ 3,2 cm) voor brievenbuspost en bespaar €{savings}.",
+    "tipDim": "Verklein de langste zijde met {excess} {unit} (≤ 100×50×50 cm) en bespaar €{savings}.",
+    "presetsLabel": "Snelkeuze",
+    "presetC5": "C5 Brief",
+    "presetC4": "C4 Doc",
+    "presetMailbox": "Brievenbus+",
+    "presetMedium": "Pakket ≤10kg",
+    "presetLarge": "Groot ≤23kg",
+    "dimsLabel": "Afmetingen (cm) — automatisch gedraaid",
+    "lengthLabel": "Lengte",
+    "widthLabel": "Breedte",
+    "heightLabel": "Hoogte",
+    "weightLabel": "Gewicht (gram)",
+    "weightEquiv": "= {kg} kg",
+    "itemTypeLabel": "Inhoud & Track & Trace",
+    "itemTypeGoods": "Goederen / Track & Trace",
+    "itemTypeDocs": "Documenten / Postzegels",
+    "channelLabel": "Frankeren & bezorging",
+    "channelOnlineHome": "Online → Huisadres",
+    "channelOnlinePoint": "Online → PostNL-punt",
+    "channelCounter": "Aan PostNL-punt",
+    "chartTitle": "Brievenbusopening (26,5 × 3,2 cm) & Gewichtsklassen",
+    "legendSlot": "Brievenbus",
+    "legendItem": "Jouw zending",
+    "legendLimit": "Gekozen tarief",
+    "bdSorted": "Gesorteerd (L×B×H)",
+    "bdWeight": "Gewicht",
+    "bdMailboxOption": "Brievenbuspakje+",
+    "bdNextParcel": "Pakket (0–10 kg)",
+    "notEligible": "Te groot/zwaar",
+    "copySummary": "Kopieer overzicht",
+    "reset": "Herstel",
+    "copied": "Verzendoverzicht gekopieerd.",
+    "copyFallback": "Kopiëren mislukt. Selecteer de tekst handmatig.",
+    "resetDone": "Invoer hersteld.",
+    "undo": "Ongedaan maken",
+    "disclaimerShort": "Alleen lokale schatting (PostNL binnenland consumententarieven 2025–2026). Controleer de definitieve prijs op PostNL.nl.",
+    "tariffYearHeading": "Tariefjaar",
+    "tariffYear2026": "Tarieven 2026 (Standaard · €1,40 / €4,55 / €7,45)",
+    "tariffYear2025": "Tarieven 2025 (€1,21 / €4,25 / €6,95)",
+    "tariffNote": "Brieftarieven (t/m 20g/50g/350g/2kg) gelden voor documenten binnen 38×26,5×3,2 cm (online Postzegelcode t/m 50g kan ook €1,40 zijn). Goederen vereisen doorgaans een Brievenbuspakje+ of pakket met barcode.",
+    "regionHeading": "Toepassingsgebied & Disclaimer",
+    "regionNotice": "Uitsluitend voor binnenlandse PostNL-zendingen in Nederland (NL). Maten en bedragen volgen de consumentenvoorwaarden (Brief 20g/50g/350g/2kg, Brievenbuspakje+ max. 38×26,5×3,2 cm, Pakket 0–10 kg max. 100×50×50 cm, Groot pakket 10–23 kg max. 176×78×58 cm). Alleen ter indicatie; geen officieel juridisch, fiscaal of postadvies.",
+    "pastTitle": "Versiegeschiedenis",
+    "pastCurrent": "Huidige versie",
+    "pastHint": "Open een vaste versie in een nieuw tabblad met aparte instellingen, of download het HTML-bestand. Je huidige app blijft ongewijzigd.",
+    "openPast": "Openen",
+    "savePast": "Downloaden",
+    "pastAll": "Alle versies tonen",
+    "pastLoading": "Laden…",
+    "pastEmpty": "Geen eerdere versies beschikbaar.",
+    "pastUnavailable": "Maak verbinding met internet en open de versiegeschiedenis opnieuw.",
+    "installApple": "Tik in Safari op Deel → Zet op beginscherm → Voeg toe.",
+    "installAndroid": "Open in Chrome het menu ⋮ en kies Installeren of Toevoegen aan startscherm.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Je browser controleert automatisch op updates wanneer je deze pagina opent.",
+    "updates": "Kies voor de geïnstalleerde app “Controleer op updates en installeer”. De nieuwe versie wordt bij het volgende openen actief.",
+    "downloadHelp": "Sla de huidige versie op als los offline HTML-bestand. Dit werkt de geïnstalleerde app niet bij.",
+    "fixedVersion": "Dit HTML-bestand werkt zichzelf niet bij, ook niet online. Download opnieuw voor een nieuwere versie.",
+    "author": "TaiOne klinkt als Taiwan. Hopelijk maken deze kleine tools je dag iets makkelijker en brengen ze Taiwan een beetje dichter bij je hart.",
+    "moreApps": "Meer apps van TaiOne ↗",
+    "moreAppsAria": "Meer apps van TaiOne (opent in nieuw tabblad)",
+    "feedback": "Probleem melden / suggestie / wens",
+    "checkUpdate": "Controleer op updates en installeer",
+    "checking": "Controleren…",
+    "latest": "Je gebruikt al de nieuwste versie.",
+    "updated": "Update opgeslagen. Wordt toegepast bij opnieuw openen.",
+    "updateFailed": "Update mislukt. Probeer opnieuw wanneer je online bent.",
+    "summaryTemplate": "PostNL Formaat & Tarief (NL · {year})\nAfmetingen: {dims} cm · Gewicht: {weight} g\nAanbevolen: {tier} — {price}\nOptie: {channel}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const LIMITS = Object.freeze({
+  mailbox: Object.freeze({ maxL: 38.0, maxW: 26.5, maxH: 3.2, minL: 14.0, minW: 9.0, maxG: 2000 }),
+  medium: Object.freeze({ maxL: 100.0, maxW: 50.0, maxH: 50.0, maxG: 10000 }),
+  large: Object.freeze({ maxL: 176.0, maxW: 78.0, maxH: 58.0, maxG: 23000 })
+});
+
+// PostNL domestic (NL) consumer tariff schedules (2025 & 2026 reference constants).
+const RATES = Object.freeze({
+  '2026': Object.freeze({
+    letter20: 1.40,
+    letter50: 2.80,
+    letter350: 4.35,
+    letter2000: 5.50,
+    mailboxParcel: Object.freeze({ online_home: 4.55, online_point: 4.55, counter: 5.85 }),
+    mediumParcel: Object.freeze({ online_home: 7.45, online_point: 6.95, counter: 8.75 }),
+    largeParcel: Object.freeze({ online_home: 17.45, online_point: 16.95, counter: 18.75 })
+  }),
+  '2025': Object.freeze({
+    letter20: 1.21,
+    letter50: 2.42,
+    letter350: 3.92,
+    letter2000: 5.15,
+    mailboxParcel: Object.freeze({ online_home: 4.25, online_point: 4.25, counter: 5.25 }),
+    mediumParcel: Object.freeze({ online_home: 6.95, online_point: 6.45, counter: 8.25 }),
+    largeParcel: Object.freeze({ online_home: 14.50, online_point: 14.00, counter: 15.80 })
+  })
+});
+
+const PRESETS = Object.freeze({
+  c5: Object.freeze({ lengthCm: 22.9, widthCm: 16.2, heightCm: 0.5, weightG: 18, itemType: 'documents' }),
+  c4: Object.freeze({ lengthCm: 32.4, widthCm: 22.9, heightCm: 1.5, weightG: 120, itemType: 'documents' }),
+  mailbox: Object.freeze({ lengthCm: 35.0, widthCm: 25.0, heightCm: 3.0, weightG: 450, itemType: 'goods' }),
+  medium: Object.freeze({ lengthCm: 40.0, widthCm: 30.0, heightCm: 20.0, weightG: 2500, itemType: 'goods' }),
+  large: Object.freeze({ lengthCm: 110.0, widthCm: 40.0, heightCm: 30.0, weightG: 12000, itemType: 'goods' })
+});
+
+function clampNum(value, min, max, fallback, decimals = 1) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  const clamped = Math.min(max, Math.max(min, num));
+  const factor = Math.pow(10, decimals);
+  return Math.round(clamped * factor) / factor;
+}
+
+function normalizeConfig(raw = {}) {
+  return {
+    schemaVersion: 1,
+    lengthCm: clampNum(raw.lengthCm, 1, 250, 35.0, 1),
+    widthCm: clampNum(raw.widthCm, 1, 150, 25.0, 1),
+    heightCm: clampNum(raw.heightCm, 0.1, 150, 3.0, 1),
+    weightG: Math.round(clampNum(raw.weightG, 1, 30000, 450, 0)),
+    itemType: raw.itemType === 'documents' ? 'documents' : 'goods',
+    channel: ['online_home', 'online_point', 'counter'].includes(raw.channel) ? raw.channel : 'online_home',
+    tariffYear: raw.tariffYear === '2025' ? '2025' : '2026'
+  };
+}
+
+function round1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function evaluateShipment(rawConfig) {
+  const config = normalizeConfig(rawConfig);
+  const rates = RATES[config.tariffYear];
+  const sorted = [config.lengthCm, config.widthCm, config.heightCm].sort((a, b) => b - a);
+  const [L, W, H] = sorted;
+  const g = config.weightG;
+
+  const belowMinMailbox = L < LIMITS.mailbox.minL || W < LIMITS.mailbox.minW;
+  const fitsMailboxDims = L <= LIMITS.mailbox.maxL && W <= LIMITS.mailbox.maxW && H <= LIMITS.mailbox.maxH;
+  const fitsMailbox = fitsMailboxDims && g <= LIMITS.mailbox.maxG;
+
+  const fitsMediumDims = L <= LIMITS.medium.maxL && W <= LIMITS.medium.maxW && H <= LIMITS.medium.maxH;
+  const fitsMedium = fitsMediumDims && g <= LIMITS.medium.maxG;
+
+  const fitsLargeDims = L <= LIMITS.large.maxL && W <= LIMITS.large.maxW && H <= LIMITS.large.maxH;
+  const fitsLarge = fitsLargeDims && g <= LIMITS.large.maxG;
+
+  const mailboxPrice = rates.mailboxParcel[config.channel];
+  const mediumPrice = rates.mediumParcel[config.channel];
+  const largePrice = rates.largeParcel[config.channel];
+
+  let letterRate = null;
+  let letterTier = null;
+  let stamps = 0;
+  if (fitsMailbox && config.itemType === 'documents') {
+    if (g <= 20) {
+      letterRate = rates.letter20;
+      letterTier = 'letter20';
+      stamps = 1;
+    } else if (g <= 50) {
+      letterRate = rates.letter50;
+      letterTier = 'letter50';
+      stamps = 2;
+    } else if (g <= 350) {
+      letterRate = rates.letter350;
+      letterTier = 'letter350';
+    } else {
+      letterRate = rates.letter2000;
+      letterTier = 'letter2000';
+    }
+  }
+
+  let tier = 'over';
+  let status = 'over';
+  let price = null;
+  let reason = 'over_both';
+  let maxDims = LIMITS.large;
+  let maxWeightG = LIMITS.large.maxG;
+
+  if (fitsMailbox) {
+    status = 'mailbox';
+    maxDims = LIMITS.mailbox;
+    maxWeightG = LIMITS.mailbox.maxG;
+    if (config.itemType === 'documents') {
+      tier = letterTier;
+      price = letterRate;
+      reason = 'mailbox_letter';
+    } else {
+      tier = 'mailboxParcel';
+      price = mailboxPrice;
+      reason = 'mailbox_parcel';
+    }
+  } else if (fitsMedium) {
+    tier = 'mediumParcel';
+    status = 'medium';
+    price = mediumPrice;
+    maxDims = LIMITS.medium;
+    maxWeightG = LIMITS.medium.maxG;
+    reason = !fitsMailboxDims ? 'medium_dims' : 'medium_weight';
+  } else if (fitsLarge) {
+    tier = 'largeParcel';
+    status = 'large';
+    price = largePrice;
+    maxDims = LIMITS.large;
+    maxWeightG = LIMITS.large.maxG;
+    reason = !fitsMediumDims ? 'large_dims' : 'large_weight';
+  } else {
+    tier = 'over';
+    status = 'over';
+    price = null;
+    if (!fitsLargeDims && g > LIMITS.large.maxG) reason = 'over_both';
+    else if (!fitsLargeDims) reason = 'over_dims';
+    else reason = 'over_weight';
+  }
+
+  // Compute nearest helpful threshold optimization hint (if close to saving money)
+  let tip = null;
+  if (tier === 'letter50' && g <= 30) {
+    tip = { kind: 'weight', excess: g - 20, unit: 'g', targetTier: 'letter20', savings: +(price - rates.letter20).toFixed(2) };
+  } else if (tier === 'letter350' && g <= 75) {
+    tip = { kind: 'weight', excess: g - 50, unit: 'g', targetTier: 'letter50', savings: +(price - rates.letter50).toFixed(2) };
+  } else if (tier === 'letter2000' && g <= 420) {
+    tip = { kind: 'weight', excess: g - 350, unit: 'g', targetTier: 'letter350', savings: +(price - rates.letter350).toFixed(2) };
+  } else if (tier === 'mediumParcel' && g <= LIMITS.mailbox.maxG && L <= LIMITS.mailbox.maxL && W <= LIMITS.mailbox.maxW && H > LIMITS.mailbox.maxH && H <= 5.0) {
+    const targetPrice = config.itemType === 'documents'
+      ? (g <= 20 ? rates.letter20 : g <= 50 ? rates.letter50 : g <= 350 ? rates.letter350 : rates.letter2000)
+      : mailboxPrice;
+    tip = { kind: 'height', excess: round1(H - LIMITS.mailbox.maxH), unit: 'cm', targetTier: 'mailbox', savings: +(price - targetPrice).toFixed(2) };
+  } else if (tier === 'largeParcel') {
+    const overW = g > LIMITS.medium.maxG ? g - LIMITS.medium.maxG : 0;
+    const overL = L > LIMITS.medium.maxL ? round1(L - LIMITS.medium.maxL) : 0;
+    const overWdim = W > LIMITS.medium.maxW ? round1(W - LIMITS.medium.maxW) : 0;
+    const overHdim = H > LIMITS.medium.maxH ? round1(H - LIMITS.medium.maxH) : 0;
+    const maxDimOver = Math.max(overL, overWdim, overHdim);
+    if (overW > 0 && overW <= 1500 && maxDimOver === 0) {
+      tip = { kind: 'weight', excess: overW, unit: 'g', targetTier: 'mediumParcel', savings: +(price - mediumPrice).toFixed(2) };
+    } else if (overW === 0 && maxDimOver > 0 && maxDimOver <= 15) {
+      tip = { kind: 'dim', excess: maxDimOver, unit: 'cm', targetTier: 'mediumParcel', savings: +(price - mediumPrice).toFixed(2) };
+    }
+  }
+
+  return {
+    config,
+    sorted: { L, W, H },
+    belowMinMailbox,
+    fitsMailboxDims,
+    fitsMailbox,
+    fitsMediumDims,
+    fitsMedium,
+    fitsLargeDims,
+    fitsLarge,
+    tier,
+    status,
+    price,
+    stamps,
+    reason,
+    tip,
+    maxDims,
+    maxWeightG,
+    alternatives: {
+      mailboxLetter: fitsMailbox && config.itemType === 'documents' ? letterRate : null,
+      mailboxParcel: fitsMailbox ? mailboxPrice : null,
+      mediumParcel: fitsMedium ? mediumPrice : null,
+      largeParcel: fitsLarge ? largePrice : null
+    }
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LIMITS,
+    RATES,
+    PRESETS,
+    normalizeConfig,
+    evaluateShipment
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'nl-postnl-size.language';
+const stateKey = 'nl-postnl-size.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  lengthCm: 35.0,
+  widthCm: 25.0,
+  heightCm: 3.0,
+  weightG: 450,
+  itemType: 'goods',
+  channel: 'online_home',
+  tariffYear: '2026'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEuro(amount, lang = currentLang()) {
+  if (amount === null || amount === undefined) return '—';
+  const fixed = amount.toFixed(2);
+  return '€' + (lang === 'nl' ? fixed.replace('.', ',') : fixed);
+}
+
+function formatDim(n) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+function formatWeight(g) {
+  return g >= 1000 ? (g / 1000).toFixed(2).replace(/\.?0+$/, '') + ' kg' : g + ' g';
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'nl-postnl-size', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderDiagram(res) {
+  const svg = el('fitSvg');
+  if (!svg) return;
+  const nodes = [];
+  const { L, W, H } = res.sorted;
+
+  // Left panel: Dutch mailbox slot cross-section (26.5 x 3.2 cm) vs sorted W x H
+  nodes.push(svgEl('text', { x: 20, y: 22, fill: '#5b665e', 'font-size': 11.5, 'font-weight': 600 },
+    'Slot 26.5 × 3.2 cm'));
+
+  const slotX = 20;
+  const slotY = 58;
+  const scaleW = 240 / 26.5; // 26.5 cm -> 240 px
+  const scaleH = 8.5;        // 3.2 cm -> 27.2 px (visually legible slit)
+  const slotWpx = LIMITS.mailbox.maxW * scaleW;
+  const slotHpx = LIMITS.mailbox.maxH * scaleH;
+
+  nodes.push(svgEl('rect', {
+    x: slotX, y: slotY, width: slotWpx, height: slotHpx, rx: 3,
+    fill: '#ffffff', stroke: '#5b665e', 'stroke-width': 1.5, 'stroke-dasharray': '5 3'
+  }));
+
+  const itemWpx = Math.min(265, W * scaleW);
+  const itemHpx = Math.min(92, Math.max(4, H * scaleH));
+  const fitsSlotProfile = W <= LIMITS.mailbox.maxW && H <= LIMITS.mailbox.maxH;
+  const strokeCol = fitsSlotProfile && L <= LIMITS.mailbox.maxL ? '#2f5746' : '#a63429';
+  const fillCol = fitsSlotProfile && L <= LIMITS.mailbox.maxL ? '#e6eee9' : '#faeae8';
+
+  nodes.push(svgEl('rect', {
+    x: slotX, y: slotY, width: itemWpx, height: itemHpx, rx: 3,
+    fill: fillCol, 'fill-opacity': 0.85, stroke: strokeCol, 'stroke-width': 2
+  }));
+
+  nodes.push(svgEl('text', {
+    x: slotX, y: slotY + Math.max(slotHpx, itemHpx) + 18,
+    fill: strokeCol, 'font-size': 11.5, 'font-weight': 600
+  }, `W ${formatDim(W)} × H ${formatDim(H)} cm`));
+
+  // Length bar (max 38 cm mailbox vs 100 cm medium)
+  const lenBarY = 166;
+  const maxBarW = 240;
+  const lenCap = L <= LIMITS.mailbox.maxL ? 38 : L <= LIMITS.medium.maxL ? 100 : 176;
+  const lenFillW = Math.min(maxBarW, (L / lenCap) * maxBarW);
+  nodes.push(svgEl('text', { x: slotX, y: lenBarY - 6, fill: '#5b665e', 'font-size': 11 },
+    `L ${formatDim(L)} / ${lenCap} cm`));
+  nodes.push(svgEl('rect', {
+    x: slotX, y: lenBarY, width: maxBarW, height: 8, rx: 4, fill: '#e2e0d5'
+  }));
+  nodes.push(svgEl('rect', {
+    x: slotX, y: lenBarY, width: Math.max(4, lenFillW), height: 8, rx: 4,
+    fill: L <= LIMITS.large.maxL ? '#2f5746' : '#a63429'
+  }));
+
+  // Divider
+  nodes.push(svgEl('line', { x1: 306, y1: 18, x2: 306, y2: 188, stroke: '#e2e0d5', 'stroke-width': 1 }));
+
+  // Right panel: Weight tier milestones (20g, 50g, 350g, 2kg, 10kg, 23kg)
+  const rx = 326;
+  const rw = 290;
+  nodes.push(svgEl('text', { x: rx, y: 22, fill: '#5b665e', 'font-size': 11.5, 'font-weight': 600 },
+    `Weight: ${formatWeight(res.config.weightG)}`));
+
+  const stops = [
+    { g: 20, label: '20g' },
+    { g: 50, label: '50g' },
+    { g: 350, label: '350g' },
+    { g: 2000, label: '2kg' },
+    { g: 10000, label: '10kg' },
+    { g: 23000, label: '23kg' }
+  ];
+  const barY = 74;
+  nodes.push(svgEl('rect', { x: rx, y: barY, width: rw, height: 10, rx: 5, fill: '#e2e0d5' }));
+
+  // Piecewise linear mapping across the 6 stops so small gram tiers stay readable
+  const weightToFrac = g => {
+    const bounds = [0, 20, 50, 350, 2000, 10000, 23000];
+    const segs = bounds.length - 1;
+    if (g >= 23000) return 1;
+    for (let i = 0; i < segs; i++) {
+      if (g <= bounds[i + 1]) {
+        const local = (g - bounds[i]) / (bounds[i + 1] - bounds[i]);
+        return (i + local) / segs;
+      }
+    }
+    return 1;
+  };
+
+  const markerFrac = Math.min(1, weightToFrac(res.config.weightG));
+  const markerX = rx + markerFrac * rw;
+  const wtColor = res.config.weightG > LIMITS.large.maxG ? '#a63429' : '#2f5746';
+  nodes.push(svgEl('rect', { x: rx, y: barY, width: Math.max(4, markerFrac * rw), height: 10, rx: 5, fill: wtColor }));
+
+  stops.forEach((s, idx) => {
+    const sx = rx + ((idx + 1) / stops.length) * rw;
+    nodes.push(svgEl('line', { x1: sx, y1: barY - 4, x2: sx, y2: barY + 14, stroke: '#9d998b', 'stroke-width': 1 }));
+    nodes.push(svgEl('text', {
+      x: sx, y: barY + 30, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 10.5
+    }, s.label));
+  });
+
+  nodes.push(svgEl('circle', {
+    cx: markerX, cy: barY + 5, r: 7,
+    fill: '#fffef9', stroke: wtColor, 'stroke-width': 2.8
+  }));
+
+  // Tier summary chips inside SVG bottom-right
+  const rates = RATES[res.config.tariffYear];
+  const tiers = [
+    { name: 'Brief', val: formatEuro(rates.letter20, 'en') + '+', active: res.reason === 'mailbox_letter' },
+    { name: 'Bus+', val: formatEuro(rates.mailboxParcel[res.config.channel], 'en'), active: res.tier === 'mailboxParcel' },
+    { name: '0–10kg', val: formatEuro(rates.mediumParcel[res.config.channel], 'en'), active: res.tier === 'mediumParcel' },
+    { name: '10–23kg', val: formatEuro(rates.largeParcel[res.config.channel], 'en'), active: res.tier === 'largeParcel' }
+  ];
+  tiers.forEach((item, i) => {
+    const cx = rx + i * 74;
+    const cy = 138;
+    nodes.push(svgEl('rect', {
+      x: cx, y: cy, width: 68, height: 42, rx: 7,
+      fill: item.active ? '#2f5746' : '#fffef9',
+      stroke: item.active ? '#2f5746' : '#e2e0d5',
+      'stroke-width': 1.2
+    }));
+    nodes.push(svgEl('text', {
+      x: cx + 34, y: cy + 16, 'text-anchor': 'middle',
+      fill: item.active ? '#e6eee9' : '#5b665e', 'font-size': 10, 'font-weight': 600
+    }, item.name));
+    nodes.push(svgEl('text', {
+      x: cx + 34, y: cy + 32, 'text-anchor': 'middle',
+      fill: item.active ? '#ffffff' : '#252f28', 'font-size': 11.5, 'font-weight': 700
+    }, item.val));
+  });
+
+  svg.replaceChildren(...nodes);
+}
+
+function tierLabel(tier, t) {
+  const map = {
+    letter20: t.tierLetter20,
+    letter50: t.tierLetter50,
+    letter350: t.tierLetter350,
+    letter2000: t.tierLetter2000,
+    mailboxParcel: t.tierMailboxParcel,
+    mediumParcel: t.tierMediumParcel,
+    largeParcel: t.tierLargeParcel,
+    over: t.tierOver
+  };
+  return map[tier] || t.tierOver;
+}
+
+function channelLabel(channel, t) {
+  const map = {
+    online_home: t.channelOnlineHome,
+    online_point: t.channelOnlinePoint,
+    counter: t.channelCounter
+  };
+  return map[channel] || t.channelOnlineHome;
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateShipment(state);
+  state = res.config;
+
+  const statusMap = {
+    mailbox: t.statusMailbox,
+    medium: t.statusMedium,
+    large: t.statusLarge,
+    over: t.statusOver
+  };
+  const pill = el('statusPill');
+  pill.dataset.status = res.status;
+  pill.textContent = statusMap[res.status];
+
+  el('priceValue').textContent = formatEuro(res.price, code);
+  el('tierTitle').textContent = tierLabel(res.tier, t);
+
+  let subText = '';
+  if (res.stamps > 0) subText = t.subStamps.replace('{n}', String(res.stamps));
+  else if (res.reason === 'mailbox_letter') subText = t.subLetter;
+  else if (res.tier === 'mailboxParcel') subText = t.subMailboxParcel;
+  else if (res.tier === 'mediumParcel') subText = t.subMedium;
+  else if (res.tier === 'largeParcel') subText = t.subLarge;
+  else subText = t.subOver;
+  el('tierSub').textContent = subText;
+
+  const reasonMap = {
+    mailbox_letter: t.reasonMailboxLetter,
+    mailbox_parcel: t.reasonMailboxParcel,
+    medium_dims: t.reasonMediumDims,
+    medium_weight: t.reasonMediumWeight,
+    large_dims: t.reasonLargeDims,
+    large_weight: t.reasonLargeWeight,
+    over_dims: t.reasonOverDims,
+    over_weight: t.reasonOverWeight,
+    over_both: t.reasonOverBoth
+  };
+  el('reasonLine').textContent = reasonMap[res.reason] || '';
+
+  const minWarn = el('minWarn');
+  if (res.belowMinMailbox && res.status === 'mailbox') {
+    minWarn.hidden = false;
+    minWarn.textContent = t.minSizeWarn;
+  } else {
+    minWarn.hidden = true;
+  }
+
+  const tipBanner = el('tipBanner');
+  if (res.tip) {
+    tipBanner.hidden = false;
+    const tpl = res.tip.kind === 'weight' ? t.tipWeight : res.tip.kind === 'height' ? t.tipHeight : t.tipDim;
+    const sav = code === 'nl' ? res.tip.savings.toFixed(2).replace('.', ',') : res.tip.savings.toFixed(2);
+    tipBanner.textContent = tpl
+      .replace('{excess}', String(res.tip.excess))
+      .replace('{unit}', res.tip.unit)
+      .replace('{savings}', sav);
+  } else {
+    tipBanner.hidden = true;
+  }
+
+  // Sync numeric inputs
+  const syncInput = (id, val) => {
+    const node = el(id);
+    if (document.activeElement !== node) node.value = String(val);
+  };
+  syncInput('lenInput', state.lengthCm);
+  syncInput('widInput', state.widthCm);
+  syncInput('heiInput', state.heightCm);
+  syncInput('wtInput', state.weightG);
+  el('wtRange').value = String(Math.min(25000, state.weightG));
+  el('wtEquiv').textContent = t.weightEquiv.replace('{kg}', (state.weightG / 1000).toFixed(2));
+
+  // Sync active toggle buttons
+  for (const btn of document.querySelectorAll('[data-item-type]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.itemType === state.itemType));
+  }
+  for (const btn of document.querySelectorAll('[data-channel]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.channel === state.channel));
+  }
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.year === state.tariffYear));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    const p = PRESETS[btn.dataset.preset];
+    const matched = p && p.lengthCm === state.lengthCm && p.widthCm === state.widthCm &&
+      p.heightCm === state.heightCm && p.weightG === state.weightG && p.itemType === state.itemType;
+    btn.setAttribute('aria-pressed', String(Boolean(matched)));
+  }
+
+  // Breakdown cells
+  el('bdSorted').textContent = `${formatDim(res.sorted.L)} × ${formatDim(res.sorted.W)} × ${formatDim(res.sorted.H)} cm`;
+  el('bdWeight').textContent = formatWeight(state.weightG);
+  el('bdMailbox').textContent = res.alternatives.mailboxParcel !== null
+    ? formatEuro(res.alternatives.mailboxParcel, code)
+    : t.notEligible;
+  el('bdParcel').textContent = res.alternatives.mediumParcel !== null
+    ? formatEuro(res.alternatives.mediumParcel, code)
+    : (res.alternatives.largeParcel !== null ? formatEuro(res.alternatives.largeParcel, code) : t.notEligible);
+
+  renderDiagram(res);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+// Dimension steppers & inputs
+function bindDim(inputId, downId, upId, key, step) {
+  el(downId).onclick = () => updateState({ [key]: +(state[key] - step).toFixed(1) });
+  el(upId).onclick = () => updateState({ [key]: +(state[key] + step).toFixed(1) });
+  el(inputId).oninput = () => {
+    const v = Number(el(inputId).value);
+    if (Number.isFinite(v) && v > 0) updateState({ [key]: v });
+  };
+  el(inputId).onblur = () => { el(inputId).value = String(state[key]); };
+}
+
+bindDim('lenInput', 'lenDown', 'lenUp', 'lengthCm', 1);
+bindDim('widInput', 'widDown', 'widUp', 'widthCm', 1);
+bindDim('heiInput', 'heiDown', 'heiUp', 'heightCm', 0.2);
+
+el('wtDown').onclick = () => updateState({ weightG: state.weightG - 50 });
+el('wtUp').onclick = () => updateState({ weightG: state.weightG + 50 });
+el('wtInput').oninput = () => {
+  const v = Number(el('wtInput').value);
+  if (Number.isFinite(v) && v >= 1) updateState({ weightG: v });
+};
+el('wtInput').onblur = () => { el('wtInput').value = String(state.weightG); };
+el('wtRange').oninput = () => updateState({ weightG: Number(el('wtRange').value) });
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => {
+    const p = PRESETS[btn.dataset.preset];
+    if (p) updateState(p);
+  };
+}
+for (const btn of document.querySelectorAll('[data-item-type]')) {
+  btn.onclick = () => updateState({ itemType: btn.dataset.itemType });
+}
+for (const btn of document.querySelectorAll('[data-channel]')) {
+  btn.onclick = () => updateState({ channel: btn.dataset.channel });
+}
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => updateState({ tariffYear: btn.dataset.year });
+}
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateShipment(state);
+  const dims = `${formatDim(res.sorted.L)} × ${formatDim(res.sorted.W)} × ${formatDim(res.sorted.H)}`;
+  const text = t.summaryTemplate
+    .replace('{year}', state.tariffYear)
+    .replace('{dims}', dims)
+    .replace('{weight}', String(state.weightG))
+    .replace('{tier}', tierLabel(res.tier, t))
+    .replace('{price}', formatEuro(res.price, code))
+    .replace('{channel}', channelLabel(state.channel, t));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
